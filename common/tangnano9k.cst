@@ -1,0 +1,40 @@
+// =============================================================================
+// Tang Nano 9K 共通ピン制約ファイル (.cst = Gowin の制約形式)
+//
+// 「Verilog のポート名」と「FPGA の物理ピン番号」を結びつける。
+// 全ステップでこのファイルを共有するので、トップモジュールのポート名は
+// ここに書いた名前に合わせる (使わないポートの行は警告が出るだけで無視される)。
+//
+// IO_TYPE はピンの電圧規格。Tang Nano 9K は Bank ごとに電圧が違い、
+// LED とボタンがある Bank は 1.8V (LVCMOS18)、クロックと UART は 3.3V。
+// =============================================================================
+
+// --- クロック: 27MHz の水晶発振器 -------------------------------------------
+IO_LOC  "clk" 52;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// --- ボタン (押すと 0 になる = 負論理。名前の _n は negative の意味) --------
+IO_LOC  "btn1_n" 3;    // S1
+IO_PORT "btn1_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+IO_LOC  "btn2_n" 4;    // S2
+IO_PORT "btn2_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+// --- LED x6 (0 を出すと点灯 = 負論理) ---------------------------------------
+IO_LOC  "led_n[0]" 10;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[1]" 11;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[2]" 13;
+IO_PORT "led_n[2]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[3]" 14;
+IO_PORT "led_n[3]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[4]" 15;
+IO_PORT "led_n[4]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[5]" 16;
+IO_PORT "led_n[5]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+
+// --- UART (USB-C の BL702 経由で Mac とシリアル通信できる) -------------------
+IO_LOC  "uart_tx" 17;  // FPGA → PC
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "uart_rx" 18;  // PC → FPGA
+IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
