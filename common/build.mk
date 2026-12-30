@@ -14,6 +14,7 @@
 #   make load     FPGA の SRAM に書き込み (電源を切ると消える・速い)
 #   make flash    SPI Flash に書き込み (電源を切っても残る)
 #   make report   使用リソース (LUT や FF の数) を表示
+#   make lint     Verilator で文法・ありがちなミスをチェック
 #   make clean    build/ を削除
 # =============================================================================
 
@@ -28,6 +29,7 @@ PACK     := $(BIN)/gowin_pack
 IVERILOG := $(BIN)/iverilog
 VVP      := $(BIN)/vvp
 LOADER   := $(BIN)/openFPGALoader
+VERILATOR := $(BIN)/verilator
 
 # --- ボード情報 --------------------------------------------------------------
 # Tang Nano 9K に載っている FPGA: GW1NR-LV9QN88PC6/I5
@@ -40,7 +42,7 @@ FREQ_MHZ ?= 27
 BUILD := build
 TB_TOP ?= $(basename $(notdir $(TB)))
 
-.PHONY: all sim wave load flash report clean
+.PHONY: all sim wave load flash report lint clean
 all: $(BUILD)/$(TOP).fs
 
 $(BUILD):
@@ -89,6 +91,14 @@ report: $(BUILD)/$(TOP)_pnr.json
 	@sed -n '/Device utilisation/,/^$$/p' $(BUILD)/nextpnr.log | grep -vE ' 0/ ' | sed 1d
 	@echo "--- 動作可能な最大周波数 ---"
 	@grep 'Max frequency' $(BUILD)/nextpnr.log | tail -n 1
+
+# -Wall で全部の警告を出したうえで、このプロジェクトで意図的なものだけ止める:
+#   PROCASSINIT : 宣言時の初期値 (reg x = 0;)。FPGA は電源投入時の初期値を持てるので、わざと使っている
+#   WIDTHEXPAND : 小さいレジスタと 32bit の integer parameter の比較など。結果は正しい
+LINT_FLAGS ?= -Wall -Wno-PROCASSINIT -Wno-WIDTHEXPAND
+lint:
+	$(VERILATOR) --lint-only $(LINT_FLAGS) --top-module $(TOP) $(SRCS)
+	@echo "==> lint OK"
 
 clean:
 	rm -rf $(BUILD)
