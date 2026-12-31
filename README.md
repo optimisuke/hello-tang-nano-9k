@@ -3,7 +3,7 @@
 Tang Nano 9K(Gowin GW1NR-9 FPGA ボード)で、Lチカから CPU 自作まで、**理解しながら**段階的に進めていく学習リポジトリ。
 Mac と**オープンソースのツールだけ**で開発する。
 
-ボードの詳細は [docs/board.md](docs/board.md) を参照。
+ボードの詳細は [docs/board.md](docs/board.md)、進めながら分かったことは [docs/learning-notes.md](docs/learning-notes.md) を参照。
 
 ## ステップ
 
@@ -98,7 +98,7 @@ lib/                ステップをまたいで使い回すモジュール
   rv32i_top.v       RISC-V CPU のトップ (Step 09〜11)
   sw/               C のスタートアップ (start.S, crt.c)、リンカスクリプト、I/O の番地 (Step 10〜11)
 NN-xxx/             各ステップ (設計 *.v, テストベンチ tb_*.v, Makefile, README.md)
-docs/               ボード解説、CPU ロードマップ
+docs/               ボード解説、CPU ロードマップ、学びのメモ
 ```
 
 ## つまずいたら
