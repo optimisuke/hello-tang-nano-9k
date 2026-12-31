@@ -60,3 +60,6 @@ make sim / make wave / make lint / make / make report / make load / make flash
 - `$dumpfile("tb_<top>.vcd")` で波形を出す (`make sim` は `build/` の中で実行される)
 - タイムアウト用の `initial` を入れて、無限に待ち続けないようにする
 - task の `output` / `inout` 引数は task 終了時にまとめて書き戻される。途中の変化を外に見せたいときは使わない
+- 日本語の文字列を task に渡すときは `input string`。ビット列 (`input [8*N-1:0]`) や `? :` で選んだ文字列は文字化けする
+- 「1 つ送って返事を待つ」だけでなく、連続・同時・境界 (満杯/空など) の**弱点を突くケース**を入れる (Step 05 はこれがなくてバグを見逃した)
+- `$dumpvars` で generate の階層 (`dut.g_xxx[0]`) を丸ごと指定すると iverilog が落ちる。信号を個別に指定する

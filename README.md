@@ -14,11 +14,12 @@ Mac と**オープンソースのツールだけ**で開発する。
 | [03](03-button) | ボタン入力 | 同期化(メタステーブル)、チャタリング除去、エッジ検出 | ✅ 実機 |
 | [04](04-pwm-fsm) | PWM とステートマシン | PWM、FSM、`always @(*)`、`generate`、DSP | ✅ 実機 |
 | [05](05-uart-echo) | UART エコーバック | シリアル通信、オーバーサンプリング、`fork/join` | ✅ 実機 ⚠️ |
-| 06〜 | **CPU 自作** | ALU → ミニ CPU → RISC-V → C 言語 | 📝 [ロードマップ](docs/cpu-roadmap.md) |
+| [06](06-uart-fifo) | FIFO 付き UART | FIFO、リングバッファ、分散 RAM、弱点を突くテスト | ✅ 実機 |
+| 07〜 | **CPU 自作** | ALU → ミニ CPU → RISC-V → C 言語 | 📝 [ロードマップ](docs/cpu-roadmap.md) |
 | 発展 | HDMI / PSRAM / LCD | PLL、映像タイミング、メモリコントローラ | 💭 |
 
 ✅ 実機 = 実機で動作確認済み / ✅ sim = シミュレーションと合成は通っている(実機はまだ)
-⚠️ 05:キーボード入力は OK。連続して送ると 1 文字おきに抜ける(FIFO が必要。[05 の README](05-uart-echo/README.md#既知の問題連続して送ると-1-文字おきに抜ける) 参照)
+⚠️ 05:キーボード入力は OK。連続して送ると 1 文字おきに抜ける(わざと残している。06 で FIFO を入れて直した)
 
 各ステップのフォルダに README があり、そのステップで学ぶことを説明している。
 
@@ -85,6 +86,7 @@ lib/                ステップをまたいで使い回すモジュール
   pwm.v             8bit PWM
   uart_tx.v         UART 送信
   uart_rx.v         UART 受信
+  fifo.v            同期 FIFO (リングバッファ)
 NN-xxx/             各ステップ (設計 *.v, テストベンチ tb_*.v, Makefile, README.md)
 docs/               ボード解説、CPU ロードマップ
 ```
