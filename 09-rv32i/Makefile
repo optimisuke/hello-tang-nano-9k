@@ -1,5 +1,5 @@
 TOP  := rv32i_top
-SRCS := rv32i_top.v rv32i_soc.v rv32i_core.v ../lib/alu.v ../lib/regfile.v ../lib/debounce.v
+SRCS := ../lib/rv32i_top.v ../lib/rv32i_soc.v ../lib/rv32i_core.v ../lib/alu.v ../lib/regfile.v ../lib/debounce.v
 CST  := ../common/tangnano9k.cst
 TB   := tb_rv32i.v
 
