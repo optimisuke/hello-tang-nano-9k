@@ -1,0 +1,88 @@
+// =============================================================================
+// rv32i_soc: CPU + メモリ + I/O をつないだもの (SoC = System on Chip)
+//
+// メモリマップ:
+//   0x0000_0000 〜 : メモリ 8KB (命令とデータ共通。BSRAM)
+//   0x1000_0000    : LED     (書き込むと下位 6 ビットが LED に出る。読むと今の値)
+//   0x1000_0004    : ボタン  (読むと bit0 = S1 を押しているか)
+//   0x1000_0008    : デバッグ出力 (書き込むと dbg_valid が 1 クロック 1 になる。テスト用)
+//
+// 決まった番地を読み書きすると I/O が動く仕組みを「メモリマップド I/O」と呼ぶ。
+// CPU から見ると、メモリも LED も同じ「番地への読み書き」に見える。
+// =============================================================================
+`timescale 1ns / 1ps
+`default_nettype none
+
+module rv32i_soc #(
+    parameter PROGRAM         = "build/program.hex",
+    parameter integer MEM_WORDS = 2048            // 2048 語 × 4 バイト = 8KB
+) (
+    input  wire        clk,
+    input  wire        rst,
+    input  wire        btn1,           // S1 (押していると 1)
+    output reg  [5:0]  led = 6'd0,     // 1 で点灯 (正論理)
+    output reg  [31:0] dbg_data = 32'd0,
+    output reg         dbg_valid = 1'b0,
+    output wire        halted,
+    output wire        illegal
+);
+    // ---- CPU ------------------------------------------------------------------
+    /* verilator lint_off UNUSEDSIGNAL */   // 番地は、振り分けに上位 4 ビット、メモリに 13〜2 ビットだけ使う
+    wire [31:0] mem_addr;
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire [31:0] mem_wdata;
+    wire [3:0]  mem_wstrb;
+    wire [31:0] mem_rdata;
+
+    rv32i_core u_core (
+        .clk(clk), .rst(rst),
+        .mem_addr(mem_addr), .mem_wdata(mem_wdata), .mem_wstrb(mem_wstrb), .mem_rdata(mem_rdata),
+        .halted(halted), .illegal(illegal));
+
+    // ---- 番地でメモリと I/O を振り分ける ---------------------------------------------
+    wire io_sel = (mem_addr[31:28] == 4'h1);
+
+    // ---- メモリ (BSRAM) -----------------------------------------------------------
+    localparam integer AW = $clog2(MEM_WORDS);
+    reg [31:0] mem [0:MEM_WORDS-1];
+    initial $readmemh(PROGRAM, mem);
+
+    wire [AW-1:0] word_addr = mem_addr[AW+1:2];   // バイト番地 → 語の番地 (下位 2 ビットを捨てる)
+    wire [3:0]    mem_we    = io_sel ? 4'b0000 : mem_wstrb;
+    reg  [31:0]   ram_rdata = 32'd0;
+
+    always @(posedge clk) begin
+        if (mem_we[0]) mem[word_addr][7:0]   <= mem_wdata[7:0];
+        if (mem_we[1]) mem[word_addr][15:8]  <= mem_wdata[15:8];
+        if (mem_we[2]) mem[word_addr][23:16] <= mem_wdata[23:16];
+        if (mem_we[3]) mem[word_addr][31:24] <= mem_wdata[31:24];
+        ram_rdata <= mem[word_addr];               // 次のクロックで出てくる
+    end
+
+    // ---- I/O ----------------------------------------------------------------------
+    wire io_write = io_sel && (mem_wstrb != 4'b0000);
+    reg  [31:0] io_rdata = 32'd0;
+    reg         io_sel_d = 1'b0;                   // 1 クロック前に I/O を選んでいたか
+
+    always @(posedge clk) begin
+        dbg_valid <= 1'b0;
+        if (io_write) begin
+            case (mem_addr[3:2])
+                2'd0: led <= mem_wdata[5:0];
+                2'd2: begin dbg_data <= mem_wdata; dbg_valid <= 1'b1; end
+                default: ;
+            endcase
+        end
+        // 読み出しは、メモリと同じく次のクロックで出す
+        case (mem_addr[3:2])
+            2'd0:    io_rdata <= {26'd0, led};
+            2'd1:    io_rdata <= {31'd0, btn1};
+            default: io_rdata <= 32'd0;
+        endcase
+        io_sel_d <= io_sel;
+    end
+
+    assign mem_rdata = io_sel_d ? io_rdata : ram_rdata;
+endmodule
+
+`default_nettype wire

@@ -15,6 +15,7 @@ Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5) で FPGA を学ぶリポジトリ。
 
 - macOS (Apple Silicon)。ツールは OSS CAD Suite を `~/opt/oss-cad-suite` に置いている
 - macOS 標準の make (3.81) は `export PATH` が直接実行されるコマンドに効かないので、`common/build.mk` ではツールを `$(BIN)/yosys` のようにフルパスで呼ぶ。新しいツールを足すときも同じようにする
+- RISC-V のプログラムは Homebrew の `riscv64-elf-gcc` (`-march=rv32i -mabi=ilp32`) で作る
 - フロー:Yosys (`synth_gowin`) → nextpnr-himbaechel (`--vopt family=GW1N-9C`) → gowin_pack → openFPGALoader (`-b tangnano9k`)
 
 ## コマンド
@@ -52,6 +53,7 @@ make sim / make wave / make lint / make / make report / make load / make flash
 - 外部からの非同期入力は必ず 2 段 FF で同期化する
 - 状態は `localparam` で名前をつけ、`case` には `default` を書く
 - テストに使う値 (分周比など) は `parameter` にして、テストベンチで小さい値に差し替える
+- 組み合わせ回路の出力が宣言時の初期値の信号だけで決まるとき (`pc` → `mem_addr` など) は `assign` で書く。`always @(*)` は入力が変わるまで計算されず、シミュレーションで `x` のままになる
 - 意図的な lint 警告は `/* verilator lint_off XXX */` で理由のコメントをつけて止める
 
 ## テストベンチ
