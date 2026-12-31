@@ -15,7 +15,8 @@ Mac と**オープンソースのツールだけ**で開発する。
 | [04](04-pwm-fsm) | PWM とステートマシン | PWM、FSM、`always @(*)`、`generate`、DSP | ✅ 実機 |
 | [05](05-uart-echo) | UART エコーバック | シリアル通信、オーバーサンプリング、`fork/join` | ✅ 実機 ⚠️ |
 | [06](06-uart-fifo) | FIFO 付き UART | FIFO、リングバッファ、分散 RAM、弱点を突くテスト | ✅ 実機 |
-| 07〜 | **CPU 自作** | ALU → ミニ CPU → RISC-V → C 言語 | 📝 [ロードマップ](docs/cpu-roadmap.md) |
+| [07](07-alu-regfile) | ALU とレジスタファイル | データパスと制御、符号付き/符号なし、網羅テスト | ✅ sim |
+| 08〜 | **CPU 自作** | ミニ CPU → RISC-V → C 言語 | 📝 [ロードマップ](docs/cpu-roadmap.md) |
 | 発展 | HDMI / PSRAM / LCD | PLL、映像タイミング、メモリコントローラ | 💭 |
 
 ✅ 実機 = 実機で動作確認済み / ✅ sim = シミュレーションと合成は通っている(実機はまだ)
@@ -87,6 +88,8 @@ lib/                ステップをまたいで使い回すモジュール
   uart_tx.v         UART 送信
   uart_rx.v         UART 受信
   fifo.v            同期 FIFO (リングバッファ)
+  alu.v             ALU (演算の番号は RISC-V に合わせてある)
+  regfile.v         レジスタファイル (2 読み出し + 1 書き込み)
 NN-xxx/             各ステップ (設計 *.v, テストベンチ tb_*.v, Makefile, README.md)
 docs/               ボード解説、CPU ロードマップ
 ```
