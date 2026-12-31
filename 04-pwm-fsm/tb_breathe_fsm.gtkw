@@ -1,0 +1,65 @@
+[*] Step 04 の表示設定。make wave で自動的に使われる
+[timestart] 0
+[size] 1600 1000
+[sst_width] 220
+[signals_width] 300
+@200
+-FSM (ボタンと状態)
+@28
+tb_breathe_fsm.btn1_n
+@28
+tb_breathe_fsm.dut.s1_press
+@24
+tb_breathe_fsm.dut.state[1:0]
+@200
+-LED ごとの明るさ (duty 0-255, アナログ表示)
+@90024
+tb_breathe_fsm.dut.g_led[0].duty[7:0]
+@20000
+-
+-
+@90024
+tb_breathe_fsm.dut.g_led[1].duty[7:0]
+@20000
+-
+-
+@90024
+tb_breathe_fsm.dut.g_led[2].duty[7:0]
+@20000
+-
+-
+@90024
+tb_breathe_fsm.dut.g_led[3].duty[7:0]
+@20000
+-
+-
+@90024
+tb_breathe_fsm.dut.g_led[4].duty[7:0]
+@20000
+-
+-
+@90024
+tb_breathe_fsm.dut.g_led[5].duty[7:0]
+@20000
+-
+-
+@200
+-LED ごとの PWM 出力 (1 = 点灯)
+@28
+tb_breathe_fsm.dut.g_led[0].on
+@28
+tb_breathe_fsm.dut.g_led[1].on
+@28
+tb_breathe_fsm.dut.g_led[2].on
+@28
+tb_breathe_fsm.dut.g_led[3].on
+@28
+tb_breathe_fsm.dut.g_led[4].on
+@28
+tb_breathe_fsm.dut.g_led[5].on
+@200
+-PWM 単体テスト (最初の 130us)
+@24
+tb_breathe_fsm.duty[7:0]
+@28
+tb_breathe_fsm.pwm_out
