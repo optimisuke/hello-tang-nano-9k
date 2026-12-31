@@ -6,6 +6,8 @@
 #   SRCS  : 合成する Verilog ファイル
 #   CST   : ピン制約ファイル
 #   TB    : テストベンチ (省略可)
+#   EXTRA_DEPS : 合成の前に必要なファイル (CPU のプログラムなど。省略可)
+#   SIM_DEPS   : シミュレーションの前に必要なファイル (省略可)
 #
 # 使い方:
 #   make          合成 → 配置配線 → ビットストリーム生成 (build/$(TOP).fs)
@@ -49,7 +51,7 @@ $(BUILD):
 	@mkdir -p $(BUILD)
 
 # 1) 論理合成: Verilog → Gowin の部品 (LUT, FF など) をつないだネットリスト
-$(BUILD)/$(TOP).json: $(SRCS) | $(BUILD)
+$(BUILD)/$(TOP).json: $(SRCS) $(EXTRA_DEPS) | $(BUILD)
 	$(YOSYS) -q -l $(BUILD)/yosys.log \
 		-p "read_verilog -sv $(SRCS); synth_gowin -top $(TOP) -json $@"
 
@@ -70,7 +72,7 @@ $(BUILD)/$(TOP).fs: $(BUILD)/$(TOP)_pnr.json
 $(BUILD)/$(TB_TOP).vvp: $(TB) $(SRCS) | $(BUILD)
 	$(IVERILOG) -g2012 -Wall -o $@ -s $(TB_TOP) $(TB) $(SRCS)
 
-sim: $(BUILD)/$(TB_TOP).vvp
+sim: $(BUILD)/$(TB_TOP).vvp $(SIM_DEPS)
 	cd $(BUILD) && $(VVP) -n $(TB_TOP).vvp
 
 # GTKWave で波形を開く。
@@ -85,7 +87,7 @@ GTKW    := $(if $(wildcard $(TB_TOP).gtkw),$(TB_TOP).gtkw,$(BUILD)/$(TB_TOP).gtk
 $(BUILD)/$(TB_TOP).gtkw: $(BUILD)/$(TB_TOP).vcd
 	python3 $(COMMON)gen_gtkw.py $< $@
 
-$(BUILD)/$(TB_TOP).vcd: $(BUILD)/$(TB_TOP).vvp
+$(BUILD)/$(TB_TOP).vcd: $(BUILD)/$(TB_TOP).vvp $(SIM_DEPS)
 	cd $(BUILD) && $(VVP) -n $(TB_TOP).vvp >/dev/null
 
 wave: $(GTKW)

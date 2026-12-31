@@ -34,7 +34,7 @@ make sim / make wave / make lint / make / make report / make load / make flash
 ## ディレクトリの約束
 
 - `NN-name/`:ステップ。`<top>.v`、`tb_<top>.v`、`Makefile`、`README.md` を置く
-- ステップの `Makefile` は `TOP` `SRCS` `CST` `TB` を決めて `../common/build.mk` を include するだけにする
+- ステップの `Makefile` は `TOP` `SRCS` `CST` `TB` を決めて `../common/build.mk` を include するだけにする。合成やシミュレーションの前に生成するファイル (CPU のプログラムなど) があるときは `EXTRA_DEPS` / `SIM_DEPS` に書く
 - `lib/`:2 つ以上のステップで使うモジュール。動作を変えるときは、それを使う全ステップのテストを通す
 - `common/tangnano9k.cst`:全ステップ共通のピン制約。トップのポート名はここに合わせる
   (`clk`, `btn1_n`, `btn2_n`, `led_n[5:0]`, `uart_tx`, `uart_rx`)。新しいピンはここに追記する
