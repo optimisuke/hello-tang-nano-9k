@@ -73,10 +73,23 @@ $(BUILD)/$(TB_TOP).vvp: $(TB) $(SRCS) | $(BUILD)
 sim: $(BUILD)/$(TB_TOP).vvp
 	cd $(BUILD) && $(VVP) -n $(TB_TOP).vvp
 
-# Surfer があればそれを、なければ GTKWave を使う
-WAVE_VIEWER ?= $(shell command -v surfer 2>/dev/null || echo $(BIN)/gtkwave)
-wave: sim
-	$(WAVE_VIEWER) $(BUILD)/$(TB_TOP).vcd
+# GTKWave で波形を開く。
+# ステップのフォルダに tb_xxx.gtkw (自分で並べた表示設定) があればそれを使う。
+# なければ common/gen_gtkw.py が主な信号を並べた設定を build/ に自動で作る。
+# 自分で並べ直した表示を残したいときは、GTKWave の File → Write Save File で
+# ステップのフォルダに tb_xxx.gtkw として保存する。
+GTKWAVE := $(BIN)/gtkwave
+COMMON  := $(dir $(lastword $(MAKEFILE_LIST)))
+GTKW    := $(if $(wildcard $(TB_TOP).gtkw),$(TB_TOP).gtkw,$(BUILD)/$(TB_TOP).gtkw)
+
+$(BUILD)/$(TB_TOP).gtkw: $(BUILD)/$(TB_TOP).vcd
+	python3 $(COMMON)gen_gtkw.py $< $@
+
+$(BUILD)/$(TB_TOP).vcd: $(BUILD)/$(TB_TOP).vvp
+	cd $(BUILD) && $(VVP) -n $(TB_TOP).vvp >/dev/null
+
+wave: $(GTKW)
+	$(GTKWAVE) $(BUILD)/$(TB_TOP).vcd $(GTKW) &
 
 # --- 書き込み ----------------------------------------------------------------
 load: $(BUILD)/$(TOP).fs

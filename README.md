@@ -49,7 +49,7 @@ Makefile がフルパスでツールを呼ぶので、PATH の設定はいらな
 
 ```sh
 make sim      # シミュレーション (PASS / FAIL が出る)
-make wave     # 波形を見る
+make wave     # 波形を見る (主な信号が並んだ状態で GTKWave が開く)
 make lint     # Verilator で静的チェック
 make          # ビットストリームを作る (build/*.fs)
 make report   # 使ったリソース (LUT・FF の数) と最大周波数
