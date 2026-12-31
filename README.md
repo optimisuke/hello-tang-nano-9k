@@ -19,7 +19,7 @@ Mac と**オープンソースのツールだけ**で開発する。
 | [08](08-mini-cpu) | 超ミニ 8 ビット CPU | 命令セット、フェッチ・デコード・実行、アセンブラ、リセット | ✅ sim |
 | [09](09-rv32i) | RISC-V (RV32I) CPU | 本物の命令セット、マルチサイクル、メモリマップド I/O、GCC | ✅ 実機 |
 | [10](10-c-lang) | C 言語で動かす | スタートアップ、リンカスクリプト、libgcc、volatile | ✅ 実機 |
-| 11〜 | **周辺回路** | UART で printf | 📝 [ロードマップ](docs/cpu-roadmap.md) |
+| [11](11-uart-printf) | UART で printf | 周辺回路を足す、ポーリング、printf の中身 | ✅ 実機 |
 | 発展 | HDMI / PSRAM / LCD | PLL、映像タイミング、メモリコントローラ | 💭 |
 
 ✅ 実機 = 実機で動作確認済み / ✅ sim = シミュレーションと合成は通っている(実機はまだ)
@@ -94,8 +94,9 @@ lib/                ステップをまたいで使い回すモジュール
   alu.v             ALU (演算の番号は RISC-V に合わせてある)
   regfile.v         レジスタファイル (2 読み出し + 1 書き込み)
   rv32i_core.v      RISC-V (RV32I) CPU
-  rv32i_soc.v       CPU + メモリ 8KB + I/O (メモリマップド I/O)
-  rv32i_top.v       RISC-V CPU のトップ (Step 09 / 10)
+  rv32i_soc.v       CPU + メモリ 8KB + I/O (LED、ボタン、UART。メモリマップド I/O)
+  rv32i_top.v       RISC-V CPU のトップ (Step 09〜11)
+  sw/               C のスタートアップ (start.S, crt.c)、リンカスクリプト、I/O の番地 (Step 10〜11)
 NN-xxx/             各ステップ (設計 *.v, テストベンチ tb_*.v, Makefile, README.md)
 docs/               ボード解説、CPU ロードマップ
 ```

@@ -19,11 +19,11 @@ make load PROG=xxx       # programs/xxx.c で書き込む
 
 | ファイル | 中身 |
 |---|---|
-| [`start.S`](start.S) | リセット直後に実行するアセンブリ。sp を設定して C へ移る(4 命令) |
-| [`crt.c`](crt.c) | `main` の前後の処理(`.bss` を 0 で埋める、`main` から戻ったら止まる)と `memset` / `memcpy` |
-| [`link.ld`](link.ld) | リンカスクリプト。命令・定数・変数・スタックの置き場所 |
-| [`programs/io.h`](programs/io.h) | LED やボタンの番地 |
-| CPU の回路 | Step 09 のものを `lib/` に移して、そのまま使っている |
+| [`start.S`](../lib/sw/start.S) | リセット直後に実行するアセンブリ。sp を設定して C へ移る(4 命令) |
+| [`crt.c`](../lib/sw/crt.c) | `main` の前後の処理(`.bss` を 0 で埋める、`main` から戻ったら止まる)と `memset` / `memcpy` |
+| [`link.ld`](../lib/sw/link.ld) | リンカスクリプト。命令・定数・変数・スタックの置き場所 |
+| [`io.h`](../lib/sw/io.h) | LED やボタンの番地 |
+| CPU の回路 | Step 09 のものを `lib/` に移して、そのまま使っている。上の 4 つも Step 11 と共有するので `lib/sw/` にある |
 
 ## 学ぶこと
 
@@ -88,7 +88,7 @@ __muldi3   64 ビットの掛け算         __modsi3 / __umodsi3   余り
 
 **memset / memcpy**
 
-構造体を `= { 0 }` で初期化したり、構造体をコピーしたりすると、GCC は `memset` や `memcpy` を呼びます。`-nostdlib` でも呼ぶので、[`crt.c`](crt.c) で自分で用意しています。
+構造体を `= { 0 }` で初期化したり、構造体をコピーしたりすると、GCC は `memset` や `memcpy` を呼びます。`-nostdlib` でも呼ぶので、[`crt.c`](../lib/sw/crt.c) で自分で用意しています。
 
 さらに、GCC は「0 で埋めるループ」を見つけると、**`memset` の呼び出しに書き換えます**。`memset` の中のループまで `memset` の呼び出しにしてしまうと、自分自身を呼び続けて止まらなくなります。そのため、`-fno-tree-loop-distribute-patterns` でこの書き換えを止めています。
 

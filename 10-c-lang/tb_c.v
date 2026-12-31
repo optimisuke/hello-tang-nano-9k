@@ -21,7 +21,7 @@ module tb_c;
     wire        t_valid, t_halted, t_illegal;
     /* verilator lint_off PINCONNECTEMPTY */
     rv32i_soc #(.PROGRAM("test.hex")) u_test (
-        .clk(clk), .rst(1'b0), .btn1(1'b0), .led(),
+        .clk(clk), .rst(1'b0), .btn1(1'b0), .uart_rx(1'b1), .uart_tx(), .led(),
         .dbg_data(t_dbg), .dbg_valid(t_valid), .halted(t_halted), .illegal(t_illegal));
     /* verilator lint_on PINCONNECTEMPTY */
 
@@ -81,7 +81,8 @@ module tb_c;
     reg  btn1_n = 1, btn2_n = 1;
     wire [5:0] led_n;
     rv32i_top #(.PROGRAM("main_sim.hex"), .DEBOUNCE(4)) u_top (
-        .clk(clk), .btn1_n(btn1_n), .btn2_n(btn2_n), .led_n(led_n));
+        .clk(clk), .btn1_n(btn1_n), .btn2_n(btn2_n), .led_n(led_n),
+        .uart_rx(1'b1), .uart_tx());
     wire [5:0] led = ~led_n;
 
     // LED への書き込みを待ち、書き込みの間隔 (クロック数) を測る

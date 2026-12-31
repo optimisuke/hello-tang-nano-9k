@@ -1,9 +1,10 @@
 // =============================================================================
-// rv32i_top: RISC-V (RV32I) CPU のトップ (Step 09 / 10 で使う)
+// rv32i_top: RISC-V (RV32I) CPU のトップ (Step 09〜11 で使う)
 //
 //   LED : 0x1000_0000 に書き込んだ値
 //   S1  : 0x1000_0004 で読める
 //   S2  : CPU をリセット
+//   UART: 0x1000_000C / 0x1000_0010 (Step 11)
 //
 // 実行するプログラムは make のときに選ぶ: make load PROG=counter
 // =============================================================================
@@ -12,12 +13,15 @@
 
 module rv32i_top #(
     parameter PROGRAM          = "build/program.hex",
-    parameter integer DEBOUNCE = 270_000
+    parameter integer DEBOUNCE = 270_000,
+    parameter integer CLKS_PER_BIT = 234
 ) (
     input  wire       clk,
     input  wire       btn1_n,
     input  wire       btn2_n,
-    output wire [5:0] led_n
+    output wire [5:0] led_n,
+    input  wire       uart_rx,
+    output wire       uart_tx
 );
     wire s1_pressed, s2_press;
     /* verilator lint_off PINCONNECTEMPTY */
@@ -31,8 +35,8 @@ module rv32i_top #(
     wire        dbg_valid, halted, illegal;
     /* verilator lint_on UNUSEDSIGNAL */
 
-    rv32i_soc #(.PROGRAM(PROGRAM)) u_soc (
-        .clk(clk), .rst(s2_press), .btn1(s1_pressed), .led(led),
+    rv32i_soc #(.PROGRAM(PROGRAM), .CLKS_PER_BIT(CLKS_PER_BIT)) u_soc (
+        .clk(clk), .rst(s2_press), .btn1(s1_pressed), .uart_rx(uart_rx), .uart_tx(uart_tx), .led(led),
         .dbg_data(dbg_data), .dbg_valid(dbg_valid), .halted(halted), .illegal(illegal));
 
     assign led_n = ~led;
