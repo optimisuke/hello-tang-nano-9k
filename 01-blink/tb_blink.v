@@ -22,10 +22,11 @@ module tb_blink;
         $dumpfile("tb_blink.vcd");   // 波形ファイル
         $dumpvars(0, tb_blink);
 
+        #1;              // 時刻 0 の初期化が終わるのを待ってから覚える
         prev = led_n;
         repeat (50) begin
             @(posedge clk); #1;
-            if (led_n != prev) begin
+            if (led_n !== prev) begin   // !== は x (不定) も区別して比べる
                 toggles = toggles + 1;
                 $display("t=%0t ns: led_n = %b", $time, led_n);
                 prev = led_n;
